@@ -5,10 +5,16 @@ import paramiko
 from paramiko.client import SSHClient
 
 from bandit_solve.authentication_method import AuthenticationMethod, Password
-from bandit_solve.bandit_solver import Solver
+from bandit_solve.bandit_solver import Solver, SpecialSolver26
 from bandit_solve.file_utils import read_file, write_file
 
 LEVELS = 30
+
+# Some things we can account for fully within the solver class, some things we can't.
+def determine_solver(current_level):
+    client_strength_needed = {26: SpecialSolver26}
+    return client_strength_needed.get(current_level, Solver)
+
 
 
 ssh = SSHClient()
@@ -19,7 +25,8 @@ auth_data: List[AuthenticationMethod] = []
 
 try:
     for i in range(LEVELS):
-        solver = Solver(auth, current_level=i)
+        solver_class = determine_solver(i)
+        solver = solver_class(auth, current_level=i)
         auth = solver.solve()
         auth_data.append(copy.deepcopy(auth))
 

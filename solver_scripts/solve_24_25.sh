@@ -5,8 +5,7 @@
 password_container=$(
     for i in {0..9999}
         do printf "hVQMk3lJNsmQ7VF3ubyrNNBom7BOgVXv %04d\n" $i
-    done 
-    | nc localhost 30002 | grep "password of user bandit25"
+    done | nc localhost 30002 | grep "password of user bandit25"
 )
 
 
