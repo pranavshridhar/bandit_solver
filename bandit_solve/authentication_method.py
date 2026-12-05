@@ -11,7 +11,11 @@ from paramiko import RSAKey
 # - Fun problem: try to NOT write to disk.
 
 class AuthenticationMethod(ABC):
-    # TODO: Add docstring to explain this
+    """
+    An AuthenticationMethod is how we authenticate into the bandit server from a user.
+    Kept as an abstrct class because it can be Password or PrivateKey, and best if we aren't 
+    constantly trying to tell the difference in the Solver.
+    """
     
     def __init__(self, level: int):
         self._level = level
@@ -19,16 +23,25 @@ class AuthenticationMethod(ABC):
     @property
     @abstractmethod
     def paramiko_kwargs(self) -> dict:
+        """
+        Returns the `paramiko.SSHClient.connect` kwargs for this authentication method.
+        """
         raise NotImplementedError
 
     @property
     @abstractmethod
     def suggested_filename(self) -> str:
+        """
+        Returns the suggested filename in which to store the authentication method.
+        """
         raise NotImplementedError
 
     @property
     @abstractmethod
     def raw(self) -> str:
+        """
+        Returns the canonical string representation of the authentication method.
+        """
         raise NotImplementedError
 
 
@@ -45,6 +58,9 @@ class Password(AuthenticationMethod):
 
     @property
     def paramiko_kwargs(self) -> dict:
+        """
+        Returns the `paramiko.SSHClient.connect` kwarg: `password`
+        """
         return {"password": self._password_text}
 
     @property
@@ -78,11 +94,12 @@ class PrivateKey(AuthenticationMethod):
     def _key_from_raw(self) -> RSAKey:
         with StringIO(self._raw_key) as key_stream:
             return RSAKey.from_private_key(key_stream)
-        
 
     @property
     def paramiko_kwargs(self) -> dict:
-        # TODO: assumes we will always store as file. what if we won't?
+        """
+        Returns the `paramiko.SSHClient.connect` kwarg: `pkey`
+        """
         return {"pkey": self._key_from_raw()}
 
     @property

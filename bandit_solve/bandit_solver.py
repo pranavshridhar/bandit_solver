@@ -27,9 +27,6 @@ class Solver:
     executes the related solver script to obtain the authentication method
     to the next level.
     """
-    # TODO: Lots of shit
-    # - Expand the thing as needed
-    # - Make a better design
 
     @property
     def solver_path(self):
@@ -51,8 +48,13 @@ class Solver:
             ssh_client: Optional[SSHClient] = None
         ):
         """
-        ## TODO:
-         - Write me
+        Initializes a single, self contained solver session for a given level.
+        ---
+        :param auth_method: The authentication method to use to log into the current level.
+        :param current_level: The level to solve.
+        :param hostname: The hostname of the bandit server, obviously defaults to "bandit.labs.overthewire.org"
+        :param port: The port of the bandit server, defaults to 2220 because bandit uses it
+        :param ssh_client: An optional SSHClient object to use for the session. If not provided, a new one will be created.
         """
         self._current_level = current_level
         self._auth_method = auth_method
@@ -66,6 +68,9 @@ class Solver:
         return f'bandit{self._current_level}'
 
     def solve(self) -> AuthenticationMethod:
+        """
+        Solves the level and returns the authentication method for the next level.
+        """
 
         ssh = self._ssh_client
         auth = self._auth_method
@@ -105,6 +110,9 @@ class Solver:
 
 
 class SpecialSolver26(Solver):
+    """
+    SpecialSolver26 is a special level where just executing a script won't work.
+    """
 
     def __init__(self, auth_method: AuthenticationMethod, current_level: int = 0, hostname=HOSTNAME, port=PORT, ssh_client: SSHClient | None = None):
         super().__init__(auth_method, current_level, hostname, port, ssh_client)
@@ -147,10 +155,8 @@ class SpecialSolver26(Solver):
                 password = needle.split()[1]
                 break
 
-
         channel.close()
         client.close()
-
 
         next_level = self.current_level + 1
         return Password(next_level, password)
